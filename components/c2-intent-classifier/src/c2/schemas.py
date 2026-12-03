@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Literal, Optional, Union
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -9,10 +9,10 @@ Method = Literal["similarity_override", "ensemble", "fail_safe"]
 
 
 class C1Metadata(BaseModel):
-    masking_percentage: Optional[float] = None
-    entity_counts: Optional[Dict[str, Any]] = None
-    reid_level: Optional[Literal["Low", "Medium", "High"]] = None
-    placeholder_manifest: Optional[List[str]] = None
+    masking_percentage: float | None = None
+    entity_counts: dict[str, Any] | None = None
+    reid_level: Literal["Low", "Medium", "High"] | None = None
+    placeholder_manifest: list[str] | None = None
 
 
 class C2Input(BaseModel):
@@ -21,7 +21,7 @@ class C2Input(BaseModel):
     user_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_.:-]+$")
     session_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_.:-]+$")
     prompt: str = Field(min_length=1, max_length=8000)
-    c1_metadata: Union[C1Metadata, Dict[str, Any]] = Field(default_factory=dict)
+    c1_metadata: C1Metadata | dict[str, Any] = Field(default_factory=dict)
 
 
 class C2Output(BaseModel):

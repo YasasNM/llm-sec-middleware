@@ -1,4 +1,4 @@
-"""Editable install fallback for older pip (the stock macOS 3.9 pip)."""
+"""Editable install fallback for older pip. Keep in sync with pyproject.toml."""
 
 from setuptools import find_packages, setup
 
@@ -8,7 +8,7 @@ setup(
     description="MediGuard C2 semantic intent classifier",
     package_dir={"": "src"},
     packages=find_packages(where="src"),
-    python_requires=">=3.9",
+    python_requires=">=3.11",
     install_requires=[
         "fastapi>=0.115",
         "uvicorn[standard]>=0.30",
@@ -25,9 +25,8 @@ setup(
             "chromadb>=0.5",
             "sentence-transformers>=3",
         ],
-        "dev": [
-            "pytest>=8",
-            "jsonschema>=4",
-        ],
+        "eval": ["scikit-learn>=1.3", "scipy>=1.11", "numpy>=1.26"],
+        "training": ["datasets>=2.19", "accelerate>=0.30", "pandas>=2.0", "scikit-learn>=1.3"],
+        "dev": ["pytest>=8", "jsonschema>=4", "scipy>=1.11"],
     },
 )

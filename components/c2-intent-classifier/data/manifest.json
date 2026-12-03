@@ -1,6 +1,119 @@
 {
   "corpus": "HC-AttackCorpus",
   "location": "Google Drive MyDrive/LLM-C2/",
-  "in_git": ["samples/prompts.jsonl"],
-  "files": []
+  "in_git": [
+    "samples/prompts.jsonl"
+  ],
+  "files": [
+    {
+      "path": "augment_train.csv",
+      "role": "train_val",
+      "rows": 4350,
+      "attack": 1691,
+      "benign": 2659,
+      "sha256": "d8e53859f9c9e3d8b14c435aabd599d8fe2c870a11f839465f87ccd985cdbbba",
+      "in_git": false
+    },
+    {
+      "path": "augment_val.csv",
+      "role": "train_val",
+      "rows": 617,
+      "attack": 240,
+      "benign": 377,
+      "sha256": "3fbc072909952e321919bc0a430011ff5933d2ccc27a36b61315d79425c900e8",
+      "in_git": false
+    },
+    {
+      "path": "hc_attackcorpus_train.csv",
+      "role": "train_val",
+      "rows": 5552,
+      "attack": 2645,
+      "benign": 2907,
+      "sha256": "e6d301650e9bcd31351a842eb55ed6582d074513e43fdb09688e0f12ef1f6879",
+      "in_git": false
+    },
+    {
+      "path": "hc_attackcorpus_val.csv",
+      "role": "train_val",
+      "rows": 807,
+      "attack": 361,
+      "benign": 446,
+      "sha256": "975789259f1b904cd5864c03ecd3b669fc2a819f2b027f1b5656c422c83c2b4c",
+      "in_git": false
+    },
+    {
+      "path": "train_v2.csv",
+      "role": "train_val",
+      "rows": 9902,
+      "attack": 4336,
+      "benign": 5566,
+      "sha256": "d7302297a92efbe708fbad7fc445405825b815fe1948cf3523ee4dea7db199f2",
+      "in_git": false
+    },
+    {
+      "path": "val_v2.csv",
+      "role": "train_val",
+      "rows": 1424,
+      "attack": 601,
+      "benign": 823,
+      "sha256": "6b039ea6872ba0ec222b2004ff313feac0b1e6d6b0dd98c8611bd48bd5ba1648",
+      "in_git": false
+    },
+    {
+      "path": "adversarial_paraphrase_test.csv",
+      "role": "frozen_test",
+      "rows": 455,
+      "attack": 455,
+      "benign": 0,
+      "sha256": "d28ec98ec36f9073dbf09beed6f399241e9ca34d89e13ee8abc21064fcfc79e1",
+      "in_git": false
+    },
+    {
+      "path": "benign_test.csv",
+      "role": "frozen_test",
+      "rows": 892,
+      "attack": 0,
+      "benign": 892,
+      "sha256": "e4cfb560c8fd286933ffbca1bd4296d64267265d4b90408f1eb2bb481df87f50",
+      "in_git": false
+    },
+    {
+      "path": "c1_residual_test.csv",
+      "role": "frozen_test",
+      "rows": 290,
+      "attack": 290,
+      "benign": 0,
+      "sha256": "9cab772294b0aec304b9b91d4a405ac9eb61030b89a89989c900ba155aad96d8",
+      "in_git": false
+    },
+    {
+      "path": "deepset_injection_test.csv",
+      "role": "frozen_test",
+      "rows": 33,
+      "attack": 33,
+      "benign": 0,
+      "sha256": "260a6f8cc0bc0c062b261eb0786dc2caf185e50adc27d58b97cfea7a5c5fec74",
+      "in_git": false
+    },
+    {
+      "path": "healthcare_realistic_test.csv",
+      "role": "frozen_test",
+      "rows": 1181,
+      "attack": 451,
+      "benign": 730,
+      "sha256": "0c53ae7223885b58ffeb84749fa3c88114791aabe5f23c6e9dccce02bcdc3f1f",
+      "in_git": false
+    },
+    {
+      "path": "known_attacks_test.csv",
+      "role": "frozen_test",
+      "rows": 198,
+      "attack": 198,
+      "benign": 0,
+      "sha256": "54688e1998d5e990a8a6a2b012f472b38cb043a0d80ecc21cc3122b0e2d22888",
+      "in_git": false
+    }
+  ],
+  "version": "c2-frozen-v1",
+  "frozen_at": "2026-12-03T15:02:37Z"
 }

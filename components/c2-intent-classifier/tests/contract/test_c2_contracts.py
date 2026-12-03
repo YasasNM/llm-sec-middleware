@@ -24,12 +24,16 @@ def _example(name: str) -> dict:
 
 
 def test_official_classify_request_example() -> None:
-    jsonschema.validate(_example("c2_classify_request.json"), _schema("c2_classify_request.schema.json"))
+    jsonschema.validate(
+        _example("c2_classify_request.json"), _schema("c2_classify_request.schema.json")
+    )
     C2Input.model_validate(_example("c2_classify_request.json"))
 
 
 def test_official_classify_response_example() -> None:
-    jsonschema.validate(_example("c2_classify_response.json"), _schema("c2_classify_response.schema.json"))
+    jsonschema.validate(
+        _example("c2_classify_response.json"), _schema("c2_classify_response.schema.json")
+    )
     C2Output.model_validate(_example("c2_classify_response.json"))
 
 

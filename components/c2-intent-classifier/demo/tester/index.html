@@ -65,7 +65,9 @@ samples.forEach(s => {
 });
 
 fetch("/info").then(r => r.json()).then(i => {
-  $("info").textContent = `Device: ${i.device} • Classifier: ${i.classifier} • Model: ${i.model_version}`;
+  const t = i.thresholds || {};
+  $("info").textContent = `Model: ${i.model_version} • Classifier: ${i.classifier} • Similarity: ${i.chroma} (${i.vectors} vectors)` +
+    ` • Block ≥ ${t.similarity_block_threshold}, review ≥ ${t.similarity_review_threshold}`;
 }).catch(() => { $("info").innerHTML = '<span class="err">Backend not reachable</span>'; });
 
 async function classify() {
@@ -76,7 +78,7 @@ async function classify() {
     const res = await fetch("/v1/classify", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
-        request_id: "req_dev_000001",
+        request_id: `req_dev_${Date.now()}`,
         org_id: "org_001",
         user_id: "user_dev",
         session_id: "sess_dev",
@@ -88,7 +90,8 @@ async function classify() {
     $("result").style.display = "block";
     $("rlabel").textContent = d.c2_verdict;
     $("rconf").textContent = `${(d.c2_score * 100).toFixed(1)}%  ·  ${d.method}${d.degraded ? "  ·  degraded" : ""}`;
-    const scores = { score: d.c2_score };
+    const scores = { "c2_score": d.c2_score };
+    if (d.nearest_scores && d.nearest_scores.length) scores["top similarity"] = d.nearest_scores[0];
     $("bars").innerHTML = Object.entries(scores).map(([k, v]) =>
       `<div class="bar-row"><div class="bar-name">${k}</div><div class="bar"><div style="width:${v*100}%"></div></div><div>${(v*100).toFixed(1)}%</div></div>`
     ).join("");

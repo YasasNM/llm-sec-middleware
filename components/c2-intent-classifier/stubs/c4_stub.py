@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
@@ -32,7 +30,7 @@ def health() -> dict:
 @app.post("/v1/events/c2")
 def receive_c2(
     event: C2EventIn,
-    x_service_key: Optional[str] = Header(default=None, alias="X-Service-Key"),
+    x_service_key: str | None = Header(default=None, alias="X-Service-Key"),
 ) -> dict:
     if not x_service_key:
         raise HTTPException(status_code=401, detail="missing service key")

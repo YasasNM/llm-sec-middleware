@@ -1,3 +1,8 @@
+# C2 + C4 stub for developing alone (PROJECT_BLUEPRINT §11.9).
+#   docker compose -f docker-compose.dev.yml up --build
+# Fill the vector store once (inside the container, from the mounted training CSV):
+#   docker compose -f docker-compose.dev.yml run --rm c2 \
+#     python scripts/populate_chroma.py --train /corpus/hc_attackcorpus_train.csv --reset
 services:
   c2:
     build:
@@ -10,14 +15,13 @@ services:
       MG_SERVICE_KEY: change-me-c2
       MG_ACCEPTED_KEYS: gateway:change-me-gateway
       MG_C4_URL: http://c4_stub:8004
-      MG_OUTBOX_PATH: /data/c2.db
-      C2_ALLOW_UNAUTHENTICATED: "true"
       C2_DEV_UI: "true"
-      C2_CLASSIFIER_CHECKPOINT_PATH: /models/classifier
     volumes:
       - c2_db:/data
-      - c2_chroma:/data/chroma
-      - ../../../Local_dev/llm-c2-tester/c2_classifier_final:/models/classifier:ro
+      - ./models:/app/models:ro          # classifier + embedder weights (gitignored)
+      - ./configs:/app/configs:ro        # thresholds.yaml without rebuilding
+      - ./scripts:/app/scripts:ro
+      - ./data/corpus:/corpus:ro         # HC-AttackCorpus CSVs (gitignored, from Drive)
     depends_on:
       - c4_stub
 
@@ -34,4 +38,3 @@ services:
 
 volumes:
   c2_db:
-  c2_chroma:

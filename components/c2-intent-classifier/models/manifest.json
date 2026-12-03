@@ -31,5 +31,63 @@
       "location": "Google Drive MyDrive/LLM-C2/model_comparison/google__electra-base-discriminator_final/"
     }
   ],
-  "notes": "Weights are gitignored (K29). Copy model.safetensors from the Drive folder above into models/classifier/. Previous model (electra-small, c2-electra-small-v0) is archived in Local_dev/llm-c2-tester/c2_classifier_final_electra-small-v0_archive/ and Drive LLM-C2/c2_classifier_final/."
+  "notes": "Weights are gitignored (K29). Copy model.safetensors from the Drive folder above into models/classifier/. Previous model (electra-small, c2-electra-small-v0) is archived in Local_dev/llm-c2-tester/c2_classifier_final_electra-small-v0_archive/ and Drive LLM-C2/c2_classifier_final/. Classifier inputs longer than max_length are scored in overlapping windows (C2_MAX_CHUNKS), max wins.",
+  "embedder": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "dimension": 384,
+    "get": "python scripts/download_embedder.py (weights gitignored, K29); loaded offline only (FR9)",
+    "files": [
+      {
+        "path": "embedder/1_Pooling/config.json",
+        "sha256": "4fef0a7e8c8ee36e74c0fad89bab60ade72324442d43f559ea219bb7c2580710",
+        "in_git": true
+      },
+      {
+        "path": "embedder/2_Normalize/config.json",
+        "sha256": "cdb09dfca347a56aa2d691744e38d5ad3c7cbc2834e7181272b9a15328b82524",
+        "in_git": true
+      },
+      {
+        "path": "embedder/README.md",
+        "sha256": "dcd602d2fd35c203a247304a06fec6654a12f7941b739f9221a064fe8dc3b7f0",
+        "in_git": true
+      },
+      {
+        "path": "embedder/config.json",
+        "sha256": "a1a1c472a886cb1fcb4cfa4d1c993f4db39eadb05198d7ed01e8a9995c8b8d9a",
+        "in_git": true
+      },
+      {
+        "path": "embedder/config_sentence_transformers.json",
+        "sha256": "91939b98462eee326fc04e1f2346f7b4c4979252ee07264826441c7fb2acdf25",
+        "in_git": true
+      },
+      {
+        "path": "embedder/model.safetensors",
+        "sha256": "1377e9af0ca0b016a9f2aa584d6fc71ab3ea6804fae21ef9fb1416e2944057ac",
+        "in_git": false,
+        "bytes": 90864192
+      },
+      {
+        "path": "embedder/modules.json",
+        "sha256": "3d02572a0455b832de67fb8e63a54981bc7e8b46e337c95e917bd8122a533bfd",
+        "in_git": true
+      },
+      {
+        "path": "embedder/sentence_bert_config.json",
+        "sha256": "3084164002c0bca01b0259c5327123803fce32e660a57feb93184ffead186fc8",
+        "in_git": true
+      },
+      {
+        "path": "embedder/tokenizer.json",
+        "sha256": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+        "in_git": true
+      },
+      {
+        "path": "embedder/tokenizer_config.json",
+        "sha256": "4817907ff3846ed899a62cccad0193c21d0792130c6139d8362187153eeff283",
+        "in_git": true
+      }
+    ]
+  }
 }

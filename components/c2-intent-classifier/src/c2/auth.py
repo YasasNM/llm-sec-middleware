@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hmac
-from typing import Optional
 
 from fastapi import Header, HTTPException
 
@@ -21,7 +20,7 @@ def _accepted() -> dict[str, str]:
 
 
 def require_gateway(
-    x_service_key: Optional[str] = Header(default=None, alias="X-Service-Key"),
+    x_service_key: str | None = Header(default=None, alias="X-Service-Key"),
 ) -> str:
     settings = get_settings()
     if settings.allow_unauthenticated:

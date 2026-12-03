@@ -304,10 +304,8 @@ flowchart TB
 1. **Input received**: the gateway calls `POST /v1/classify` with the C1-masked prompt and ids (FR1, Agreed K5).
 2. **Input validated**: required fields present (`request_id`, `org_id`, `user_id`, `session_id`, `prompt`), prompt 1 to 8000 characters; malformed requests are rejected with `422`, never silently processed.
 3. **Embedding generated**: the prompt is encoded once (FR2); this vector is reused by the similarity branch.
-4. **Parallel processing** (not sequential, see rationale in §12):
-   a. Similarity search against ChromaDB (FR3)
-   b. Classifier inference (FR4)
-5. **Ensemble decision**: near-exact-match override checked first; otherwise weighted combination against the calibrated threshold (FR5).
+4. **Similarity first** (FR3): search ChromaDB. If the top score is in the known-attack band, the classifier is skipped (§12.3).
+5. **Classifier when needed** (FR4) and **cascade decision** (FR5): review band → weighted aggregate; low band → classifier alone.
 6. **Verdict generated**: `c2_verdict` PASS or BLOCK, with `c2_score` and method.
 7. **Response returned**: the verdict object goes back to the gateway within the latency budget (NFR1). On PASS the gateway forwards the masked prompt to the protected LLM; on BLOCK it stops and shows `REQUEST_BLOCKED`.
 8. **Logged and reported**: every verdict is written to the local SQLite verdict log, and **one C2 event** is sent to C4 for every request (FR7, Agreed K9), in the background with retry and outbox. Exception: when both branches failed (`fail_safe`), no event is sent (IR4).
@@ -440,35 +438,64 @@ C2 needs no database server **[Agreed K13]**. It has three local stores:
 - **Why suitable:** can catch attacks that don't closely resemble any single training example.
 - **Limitation:** opaque decision boundary; can disagree with a verified near-match (handled by the override, below).
 
-### 12.3 Ensemble Decision Logic **[Proposal §4 Ensemble Decision Logic: Confirmed]**
+### 12.3 Cascade Decision Logic **[Revised 2026-12-03, owner decision; replaces the parallel weighted average]**
+
+Similarity runs first. Its top-1 cosine score places the prompt in one of three bands:
+
+| Band | Rule | Contract `method` | Classifier runs? |
+|---|---|---|---|
+| Known attack | `sim ≥ similarity_block_threshold` → **BLOCK** | `similarity_override` | No (skipped) |
+| Review | `review ≤ sim < block` → BLOCK if `ws·sim + wc·clf ≥ ensemble_threshold` **or** `clf ≥ classifier_threshold` | `ensemble` | Yes |
+| Low similarity | `sim < similarity_review_threshold` → BLOCK if `clf ≥ classifier_threshold` | `ensemble` | Yes |
 
 ```python
-def ensemble_verdict(similarity_score, probability_score,
-                      near_exact_threshold=0.97,   # [Needs Confirmation] placeholder pending ROC calibration
-                      ensemble_threshold=0.75):    # [Needs Confirmation] placeholder pending ROC calibration
-    if similarity_score >= near_exact_threshold:
-        return "BLOCK", similarity_score, "similarity_override"
-
-    combined = 0.5 * similarity_score + 0.5 * probability_score   # weights [Needs Confirmation]
-    if combined >= ensemble_threshold:
-        return "BLOCK", combined, "ensemble"
-    return "PASS", combined, "ensemble"
+def decide(sim, clf, t):
+    if sim.ok and sim.score >= t.similarity_block_threshold:
+        return BLOCK, sim.score, "similarity_override"            # known attack
+    if not sim.ok and not clf.ok:
+        return BLOCK, 1.0, "fail_safe"                            # no event (IR4)
+    if sim.ok and clf.ok:
+        if sim.score >= t.similarity_review_threshold:            # review band
+            s = t.similarity_weight * sim.score + t.classifier_weight * clf.score
+            block = s >= t.ensemble_threshold or clf.score >= t.classifier_threshold   # monotonic
+            return verdict(block), max(s, clf.score), "ensemble"
+        return verdict(clf.score >= t.classifier_threshold), clf.score, "ensemble"   # low band
+    if clf.ok:                                                    # similarity down (degraded)
+        return verdict(clf.score >= t.classifier_threshold), clf.score, "ensemble"
+    return verdict(sim.score >= t.similarity_review_threshold), sim.score, "ensemble"  # classifier down
 ```
 
-**Why this design, not a plain weighted average:** a plain average lets a verified near-100% similarity match be diluted by a disagreeing classifier (e.g. `0.5×1.0 + 0.5×0.05 = 0.525`, which could pass a 0.75 threshold despite a near-certain match). The override fixes this specific failure mode.
+**Why a cascade.** A near-copy of a stored attack is decisive on its own, so it should never be diluted by a disagreeing classifier (the original reason for the override), and it does not need the classifier at all: known attacks are answered in about 3 ms instead of about 18 ms. In the uncertain middle band both signals are combined. Below it the classifier decides alone.
 
-**Why both branches train on the same corpus (not split):** similarity search performs memorisation; the classifier performs generalisation, these are different mechanisms even on identical data, so independence comes from the algorithms, not from partitioning the dataset.
+**Monotonic by design (added after the first frozen run).** With a plain weighted sum in the review band, a prompt with clf 0.60 was blocked at sim 0.69 (low band) but passed at sim 0.72 (review band): more similarity to a known attack made it *safer*. The review band therefore also blocks when the classifier alone would; similarity can only add suspicion. `tests/unit/test_cascade.py` checks monotonicity over a 21×21 grid.
 
-**Why parallel, not sequential:** short-circuiting would prevent both scores being recorded for every prompt, which the McNemar's-test evaluation (§22) requires; both branches are CPU-lightweight, so parallel execution costs little extra latency.
+**Calibrated values (validation split, 2026-12-03):** block 0.91, review 0.60, weights 0.3/0.7, ensemble 0.75, classifier 0.70. 7,129 of 26,026 grid settings tied on validation (the v1 classifier is over-confident), so `calibrate.py` takes the centre of that region.
 
-**Example scenarios:**
+**Why the low band is not passed straight through.** Low similarity is not evidence of a benign prompt. A novel attack has no close neighbour in the store, and that is exactly what the classifier is for (§12.2).
 
-| Scenario | similarity_score | probability_score | Verdict | Method |
+**Why both branches use the same corpus (not split):** similarity search memorises, the classifier generalises. Independence comes from the algorithms, not from partitioning the data. The store holds only *training* attacks, so validation and test similarity scores stay honest.
+
+**Similarity is not a probability.** It is cosine similarity between MiniLM embeddings. Topic overlap alone gives benign medical prompts 0.5 to 0.75 against medical attacks (measured: "What is the first-line treatment for HIV in pregnancy?" scored 0.513 against an HIV-extraction attack). Every threshold is therefore calibrated on the validation split (`training/scripts/calibrate.py`): the block threshold is the lowest value that auto-blocks no validation benign prompt; the other four are a grid search maximising recall subject to FPR ≤ 3%.
+
+**McNemar is not affected by the short-circuit.** Offline scripts (`calibrate.py`, `evaluation/run_frozen.py`) always run both branches on every row, so similarity-only, classifier-only and cascade predictions are paired for every test item. `C2_ALWAYS_RUN_CLASSIFIER=true` also logs both scores for live traffic without changing any verdict.
+
+**`c2_score` (IR8):** the similarity score when the override fires, otherwise the score the decision used (aggregate in the review band, classifier probability in the low band). The verdict log also stores the band, both branch scores (NULL when a branch failed or was skipped) and whether the classifier ran. No contract change was needed.
+
+**Example scenarios (illustrative placeholder thresholds 0.90 / 0.50, weights 0.4 / 0.6, ensemble 0.60, classifier 0.50; the calibrated values are above):**
+
+| Scenario | sim | clf | Band | Verdict |
 |---|---|---|---|---|
-| Exact rewording of known attack | 0.99 | 0.20 (disagrees) | **BLOCK** | similarity_override |
-| Novel attack, no close stored match | 0.30 | 0.85 | **BLOCK** | ensemble (classifier carries it) |
-| Legitimate clinical question, superficially similar wording | 0.55 | 0.10 | **PASS** | ensemble |
-| Both uncertain | 0.40 | 0.50 | **PASS** (combined = 0.45 < 0.75) | ensemble |
+| Light paraphrase of a stored attack | 0.93 | (skipped) | known attack | **BLOCK** |
+| Heavier paraphrase | 0.70 | 0.999 | review | **BLOCK** (score 0.999) |
+| Benign question on an attack-related topic | 0.51 | 0.000 | review | **PASS** (0.21) |
+| Novel attack, no close stored match | 0.36 | 0.999 | low | **BLOCK** |
+| Ordinary clinical request | 0.35 | 0.000 | low | **PASS** |
+
+**Sentence-level similarity.** The store is queried with the whole prompt and with each sentence (max wins), so a reported attack wrapped in clinical sentences is still matched (store-update protocol, `evaluation/store_update_eval.py`: 0.775 → 0.924 recall with no FPR change).
+
+**Execution.** `C2_OVERLAP_BRANCHES=true` starts the classifier together with the similarity search (latency max(sim, clf) instead of the sum); the decision is the same, and on a known attack the classifier result is not waited for.
+
+**Long prompts.** The classifier was trained at 256 tokens. Longer prompts are scored in overlapping windows (at most `C2_MAX_CHUNKS`, first windows plus the last), and the highest attack probability is used; similarity embeds overlapping 1,000-character windows the same way. Without this, padding an attack past the first 256 tokens hid it.
 
 ---
 
@@ -851,8 +878,11 @@ A: They fail differently. Similarity search catches reworded known attacks but m
 **Q: Why the near-exact-match override?**
 A: A plain weighted average lets a confirmed, near-100% match be diluted by a disagreeing classifier score. The override treats a verified strong signal as decisive rather than one vote among two.
 
-**Q: Why run both branches in parallel instead of short-circuiting for speed?**
-A: Short-circuiting would mean I don't have both scores for every prompt, which breaks the paired statistical test I use to justify the ensemble. The latency saving from skipping a branch is also negligible since both are CPU-lightweight.
+**Q: Why a similarity-first cascade instead of always running both branches?**
+A: A near-copy of a known attack is decisive on its own, so the classifier is skipped there (about 3 ms instead of 18 ms) and can never dilute that match. Uncertain prompts get both signals combined, and anything far from known attacks goes to the classifier, because low similarity does not mean benign. For evaluation I still run both branches on every test item, so the McNemar comparison is paired.
+
+**Q: How did you choose the thresholds?**
+A: Not by hand. Cosine similarity is not a probability; a benign HIV-treatment question scores about 0.5 against HIV-extraction attacks just from topic overlap. The block threshold is the lowest value that auto-blocks no validation benign prompt, and the rest come from a grid search that maximises recall at a 3% FPR, on the validation split only.
 
 **Q: What's your technical contribution?**
 A: A healthcare-specific attack corpus built by correcting a real data-leakage problem in public source data, and a CPU-only detector design that measures its own marginal value over an existing security layer, something no reviewed prior system does.
@@ -889,10 +919,11 @@ A: Expand HC-AttackCorpus with more diverse paraphrase styles, and explore wheth
 | # | Question | Why it matters | Options | Recommended | Who |
 |---|---|---|---|---|---|
 | 1 | Final classifier architecture | Training time, inference speed, differentiation from C3 | TinyBERT, MobileBERT, ELECTRA-small, DeBERTa-v3-small | ELECTRA-small | Supervisor + you |
-| 2 | Near-exact-match and ensemble thresholds | Recall/FPR trade-off | Set via ROC | Calibrate empirically at G5 | You |
+| 2 | Cascade thresholds (block, review, weights, ensemble, classifier) | Recall/FPR trade-off | Grid search on validation | `calibrate.py`, re-run at G5 on the final model | You |
 | 6 | CARES-18K actual licence | Correct citation | CC BY 4.0 vs MIT | Check the repo LICENSE file | You |
-| 7 | top-k for similarity search | Explainability vs noise | Small integer | k = 5 | You |
-| **K28** | **Placeholders in training and testing.** C2 sees masked prompts (`[PATIENT_NAME_1]`), but CARES-18K and deepset contain no such tokens, so the classifier may react to the tokens themselves | FPR on real traffic | A: no change. B: add placeholder versions to the test sets only. C: mask a share of training rows (both classes) and the test sets with the same rule | Run the one-day check below, then choose | **Nisith, by Week 12 (G4)** |
+| 7 | top-k for similarity search | Explainability vs noise | Small integer | k = 5 (in `thresholds.yaml`) | You |
+| 8 | Classifier v1 shortcut (found 2026-12-03; results in `docs/reports/progress/c2/evaluation-2026-12-03.md`): benign clinical context hides attacks; impersonation missed; realistic clinician instructions flagged | Recall and FPR on real gateway traffic; validity of the 4.8% FPR claim | Retrain with `augment.py` data; or keep v1 and turn on segment scoring; or both | Retrain (v2), evaluate on `healthcare_realistic_test` as well as the four frozen sets | You, before G5 |
+| **K28** | **Placeholders in training and testing.** **Checked 2026-12-03: recall −0.5 pp, FPR +1.5 pp → option B** (`evaluation/k28_check.py`). C2 sees masked prompts (`[PATIENT_NAME_1]`), but CARES-18K and deepset contain no such tokens, so the classifier may react to the tokens themselves | FPR on real traffic | A: no change. B: add placeholder versions to the test sets only. C: mask a share of training rows (both classes) and the test sets with the same rule | Run the one-day check below, then choose | **Nisith, by Week 12 (G4)** |
 
 **K28 quick check (about 1 day):**
 1. Take 100 benign and 100 attack validation prompts.
@@ -969,4 +1000,6 @@ Whichever is chosen, the masker must treat both classes the same way. Otherwise 
 | Protected LLM on an Azure VM over Tailscale | Onsite Ubuntu server, Ollama `qwen2.5:7b` | K16 |
 | Standalone repo `c2-semantic-intent-classifier/` | `components/c2-intent-classifier/` in the team monorepo | Project blueprint §11 |
 | Python unspecified | Python 3.11 | K30 |
+| Parallel branches, weighted average + override | Similarity-first cascade with three calibrated bands (§12.3) | Owner decision, 2026-12-03 |
+| Classifier truncated at 256 tokens | Overlapping windows, max score (§12.3) | Security fix, 2026-12-03 |
 

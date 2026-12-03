@@ -1,0 +1,9 @@
+# C2 local data (K29): full corpus, frozen sets and stores live on Drive, hashed in data/manifest.json
+data/corpus/
+data/frozen_eval/
+data/chroma/
+data/*.db
+evaluation/results/*
+!evaluation/results/.gitkeep
+.venv311/
+colab_upload/

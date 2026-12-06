@@ -948,7 +948,7 @@ Whichever is chosen, the masker must treat both classes the same way. Otherwise 
 - [x] Select final classifier architecture (§13, §29 Q1)
 - [ ] Sign the shared contracts at G2 (`contracts/`, §9)
 - [x] Set up `components/c2-intent-classifier/` per §18
-- [ ] Set up local Docker Compose dev environment
+- [x] Set up local Docker Compose dev environment (image built and checked 2026-12-06: healthy, 3.4 GB, ~0.5 GB RAM)
 - [x] Build HC-AttackCorpus (clean, re-split, taxonomy-labelled)
 - [x] Implement embedding + ChromaDB pipeline
 - [x] Train and checkpoint the classifier

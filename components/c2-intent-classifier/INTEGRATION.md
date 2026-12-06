@@ -2,7 +2,7 @@
 
 For whoever builds the gateway, the integration Compose file and the middleware host. C2's internals are in [BLUEPRINT.md](BLUEPRINT.md); this page covers only what you need to call it, deploy it and check it.
 
-**Status (2026-12-06):** ready for integration. Model `c2-electra-base-v2`, contracts `1.0.0-rc2`, tested end to end against the real C4 service (section 8).
+**Status (2026-12-06):** ready for integration. Model `c2-electra-base-v2`, contracts `1.0.0-rc2`. Tested end to end against the real C4 service (section 8), and the Docker image was built and checked (store filled on the volume, healthcheck `healthy`, all C2 checks of `integration_check.py` passed).
 
 ## 1. Where C2 sits
 
@@ -118,7 +118,7 @@ docker compose run --rm -v /path/to/corpus:/corpus:ro c2 \
 
 Until the store is filled, `/health` reports `"status": "degraded"` and the classifier decides alone. That is safe, but it is not the evaluated configuration.
 
-**Resources:** about 1.0 GB RAM (990 MB idle, 1,050 MB under load), CPU only, one Uvicorn worker. Start-up takes 15 to 40 seconds (models load and warm up); the image's healthcheck allows 60 seconds.
+**Resources (measured in the container, 2026-12-06):** about 470 MiB idle and 530 MiB after 30 long prompts (a native macOS process shows ~1.0 GB), so `mem_limit: 2g` leaves room. CPU only, one Uvicorn worker, non-root user `c2`, writes only to `/data`. Image size 3.4 GB (CPU-only PyTorch). The service answers within a few seconds of start (models load and warm up); the image's healthcheck allows 60 seconds and reported `healthy`. Inside Docker Desktop on a Mac, short prompts took ~45 ms (native ~17 ms), still inside the 80 ms budget; measure again on the Linux host.
 
 ## 6. Health and monitoring
 

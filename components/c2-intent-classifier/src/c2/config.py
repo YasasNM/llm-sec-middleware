@@ -8,8 +8,20 @@ import yaml
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
+def ancestor(path: Path, levels: int) -> Path:
+    """``path.parents[levels - 1]`` that stops at the filesystem root instead of raising.
+
+    In the repository C2 sits at <repo>/components/c2-intent-classifier, but in the Docker
+    image it is /app, which has no grandparent: plain ``parents[1]`` crashed the service there.
+    """
+    for _ in range(levels):
+        path = path.parent
+    return path
+
+
 COMPONENT_ROOT = Path(__file__).resolve().parents[2]
-REPO_ROOT = COMPONENT_ROOT.parents[1]
+REPO_ROOT = ancestor(COMPONENT_ROOT, 2)
 WORKSPACE_ROOT = REPO_ROOT.parent
 LOCAL_DEV_CHECKPOINT = WORKSPACE_ROOT / "Local_dev" / "llm-c2-tester" / "c2_classifier_final"
 PACKAGED_CHECKPOINT = COMPONENT_ROOT / "models" / "classifier"

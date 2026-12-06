@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from c2.config import COMPONENT_ROOT, Thresholds
@@ -48,3 +50,25 @@ def test_relative_paths_resolve_inside_component(monkeypatch):
         assert get_settings().chroma_dir == (COMPONENT_ROOT / "data" / "chroma").resolve()
     finally:
         get_settings.cache_clear()
+
+
+def test_config_imports_from_a_shallow_layout_like_the_docker_image(tmp_path):
+    """Regression (2026-12-06): in the image C2 lives at /app and config crashed on import."""
+    import shutil
+    import subprocess
+    import sys
+
+    from c2.config import COMPONENT_ROOT, ancestor
+
+    assert ancestor(Path("/app"), 2) == Path("/")
+    app = tmp_path / "app"  # tmp_path is deep, so emulate /app by checking the helper above
+    shutil.copytree(COMPONENT_ROOT / "src", app / "src")
+    code = "import c2.config as c; print(c.REPO_ROOT, c.LOCAL_DEV_CHECKPOINT)"
+    r = subprocess.run(
+        [sys.executable, "-c", code],
+        env={"PYTHONPATH": str(app / "src"), "PATH": "/usr/bin:/bin"},
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,
+    )
+    assert r.returncode == 0, r.stderr

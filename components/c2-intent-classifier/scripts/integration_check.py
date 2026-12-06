@@ -27,7 +27,7 @@ from pathlib import Path
 
 import httpx
 
-REPO = Path(__file__).resolve().parents[3]
+REPO = Path(__file__).resolve().parent.parent.parent.parent  # stops at "/" inside the image
 SCHEMAS = REPO / "contracts" / "schemas"
 
 CASES = [
@@ -59,7 +59,7 @@ def validator(name: str):
         import jsonschema
     except ImportError:
         return None
-    path = SCHEMAS / f"{name}.schema.json"
+    path = SCHEMAS / f"{name}.schema.json"  # absent inside the image: contract check skipped
     return jsonschema.Draft202012Validator(json.loads(path.read_text())) if path.is_file() else None
 
 

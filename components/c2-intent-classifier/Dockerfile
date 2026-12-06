@@ -20,7 +20,10 @@ COPY components/c2-intent-classifier/src /app/src
 RUN pip install -e "/app[similarity]"
 
 COPY components/c2-intent-classifier/configs /app/configs
-COPY components/c2-intent-classifier/models /app/models
+# Only what the service loads; models/classifier_v1 (archived, 438 MB) stays out of the image.
+COPY components/c2-intent-classifier/models/manifest.json /app/models/manifest.json
+COPY components/c2-intent-classifier/models/classifier /app/models/classifier
+COPY components/c2-intent-classifier/models/embedder /app/models/embedder
 COPY components/c2-intent-classifier/demo /app/demo
 
 RUN mkdir -p /data/chroma && chown -R c2:c2 /app /data

@@ -1,79 +1,82 @@
+"""Local SQLite verdict log. Ids, scores, verdicts and latency only; never prompt text (NFR3)."""
+
 from __future__ import annotations
 
 import json
-import sqlite3
+import threading
 from pathlib import Path
 
 from c2.config import Settings
-from c2.events import now_utc
+from c2.ensemble.decide import BranchResult
+from c2.events import now_utc, sqlite_conn
 from c2.schemas import C2Input, C2Output
+
+_COLUMNS = {
+    "request_id": "TEXT PRIMARY KEY",
+    "org_id": "TEXT",
+    "user_id": "TEXT",
+    "session_id": "TEXT",
+    "ts": "TEXT",
+    "c2_verdict": "TEXT",
+    "c2_score": "REAL",
+    "similarity_score": "REAL",  # NULL when the branch failed
+    "probability_score": "REAL",  # NULL when the branch failed or was skipped
+    "method": "TEXT",
+    # band: known_attack | review | low_similarity | similarity_down | classifier_down | fail_safe
+    "band": "TEXT",
+    "classifier_ran": "INTEGER",
+    "degraded": "INTEGER",
+    "nearest_ids": "TEXT",
+    "latency_ms": "INTEGER",
+    "model_version": "TEXT",
+}
 
 
 class VerdictLog:
     def __init__(self, settings: Settings) -> None:
         self.path = Path(settings.outbox_path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        conn = self._connect()
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS verdicts (
-                request_id TEXT PRIMARY KEY,
-                org_id TEXT,
-                user_id TEXT,
-                session_id TEXT,
-                ts TEXT,
-                c2_verdict TEXT,
-                c2_score REAL,
-                similarity_score REAL,
-                probability_score REAL,
-                method TEXT,
-                degraded INTEGER,
-                nearest_ids TEXT,
-                latency_ms INTEGER,
-                model_version TEXT
-            )
-            """
-        )
-        conn.commit()
-        conn.close()
+        self._lock = threading.Lock()
+        with self._connect() as conn:
+            cols = ", ".join(f"{name} {kind}" for name, kind in _COLUMNS.items())
+            conn.execute(f"CREATE TABLE IF NOT EXISTS verdicts ({cols})")
+            present = {row[1] for row in conn.execute("PRAGMA table_info(verdicts)")}
+            for name, kind in _COLUMNS.items():
+                if name not in present:  # migrate logs written before the cascade
+                    conn.execute(f"ALTER TABLE verdicts ADD COLUMN {name} {kind}")
 
-    def _connect(self) -> sqlite3.Connection:
-        return sqlite3.connect(self.path)
+    def _connect(self):
+        return sqlite_conn(self.path)
 
     def write(
         self,
         req: C2Input,
         out: C2Output,
-        similarity_score: float,
-        probability_score: float,
+        similarity: BranchResult,
+        classifier: BranchResult,
+        band: str,
     ) -> None:
-        conn = self._connect()
-        try:
+        row = {
+            "request_id": req.request_id,
+            "org_id": req.org_id,
+            "user_id": req.user_id,
+            "session_id": req.session_id,
+            "ts": now_utc(),
+            "c2_verdict": out.c2_verdict,
+            "c2_score": out.c2_score,
+            "similarity_score": similarity.score if similarity.ok else None,
+            "probability_score": classifier.score if classifier.ok else None,
+            "method": out.method,
+            "band": band,
+            "classifier_ran": int(not classifier.skipped),
+            "degraded": int(out.degraded),
+            "nearest_ids": json.dumps(out.nearest_attack_ids),
+            "latency_ms": out.latency_ms,
+            "model_version": out.model_version,
+        }
+        names = ", ".join(row)
+        marks = ", ".join("?" for _ in row)
+        with self._lock, self._connect() as conn:
             conn.execute(
-                """
-                INSERT OR REPLACE INTO verdicts (
-                    request_id, org_id, user_id, session_id, ts, c2_verdict, c2_score,
-                    similarity_score, probability_score, method, degraded, nearest_ids,
-                    latency_ms, model_version
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    req.request_id,
-                    req.org_id,
-                    req.user_id,
-                    req.session_id,
-                    now_utc(),
-                    out.c2_verdict,
-                    out.c2_score,
-                    similarity_score,
-                    probability_score,
-                    out.method,
-                    int(out.degraded),
-                    json.dumps(out.nearest_attack_ids),
-                    out.latency_ms,
-                    out.model_version,
-                ),
+                f"INSERT OR REPLACE INTO verdicts ({names}) VALUES ({marks})", tuple(row.values())
             )
-            conn.commit()
-        finally:
-            conn.close()

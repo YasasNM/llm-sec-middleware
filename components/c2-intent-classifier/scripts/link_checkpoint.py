@@ -10,7 +10,11 @@ from pathlib import Path
 COMPONENT = Path(__file__).resolve().parents[1]
 DEST = COMPONENT / "models" / "classifier" / "model.safetensors"
 CANDIDATES = [
-    COMPONENT.parents[2] / "Local_dev" / "llm-c2-tester" / "c2_classifier_final" / "model.safetensors",
+    COMPONENT.parent.parent.parent  # .parent stops at "/" (parents[2] raises inside the image)
+    / "Local_dev"
+    / "llm-c2-tester"
+    / "c2_classifier_final"
+    / "model.safetensors",
 ]
 
 
@@ -26,7 +30,9 @@ def main() -> int:
         else:
             return 1
     if source.resolve() == DEST.resolve():
-        print(f"{DEST} already is the model weights (source resolves to destination); nothing to do.")
+        print(
+            f"{DEST} already is the model weights (source resolves to destination); nothing to do."
+        )
         return 0
     DEST.parent.mkdir(parents=True, exist_ok=True)
     if DEST.exists() or DEST.is_symlink():

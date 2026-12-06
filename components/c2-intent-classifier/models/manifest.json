@@ -1,21 +1,21 @@
 {
-  "model_version": "c2-electra-base-v1",
+  "model_version": "c2-electra-base-v2",
   "architecture": "google/electra-base-discriminator",
   "task": "binary sequence classification (0=benign, 1=attack)",
   "max_length_trained": 256,
   "library": {
-    "transformers": "5.20.2 (saved with); loads on 4.57.6",
-    "torch": "2.8.0"
+    "transformers": "Colab default at training time (2026-12-06); loads on 5.25 locally",
+    "torch": "2.15 (local inference)"
   },
   "files": [
     {
       "path": "classifier/config.json",
-      "sha256": "4b3e0e25f0bf54221fafcb195667ecf82f00f497b16f9ae30f454cdff31a9e02",
+      "sha256": "99f0255b3c74abe3d5b60fb25fac8c84c4b17aa0da09875295e52cbf3245c494",
       "in_git": true
     },
     {
       "path": "classifier/tokenizer.json",
-      "sha256": "8b79639ec74b46604e730f505186eaafb1006d2fd00f2c4930d168bb7f894680",
+      "sha256": "0d3aef594edd5f9b53e7f814277a9171dc70ff93eb66bda6e01f7aa53997d963",
       "in_git": true
     },
     {
@@ -24,12 +24,110 @@
       "in_git": true
     },
     {
+      "path": "classifier/training_report.json",
+      "sha256": "0e5128b55bad92361b0144c41ee9f525ae668bda8e3fa7691cd00a7a0015102b",
+      "in_git": true
+    },
+    {
       "path": "classifier/model.safetensors",
-      "sha256": "b751851a6ac2607e563814c24d77570c0ef315cae05e0b75433e1b94427c86ef",
+      "sha256": "57a2b208f08127f11e4ef71435ee927dcfaa35da34a08126fdc290013a0d8ad6",
       "in_git": false,
       "bytes": 437959248,
-      "location": "Google Drive MyDrive/LLM-C2/model_comparison/google__electra-base-discriminator_final/"
+      "location": "Google Drive MyDrive/LLM-C2/v2/runs/electra-base-v2/final/"
     }
   ],
-  "notes": "Weights are gitignored (K29). Copy model.safetensors from the Drive folder above into models/classifier/. Previous model (electra-small, c2-electra-small-v0) is archived in Local_dev/llm-c2-tester/c2_classifier_final_electra-small-v0_archive/ and Drive LLM-C2/c2_classifier_final/."
+  "notes": "Weights are gitignored (K29). Copy model.safetensors from the Drive folder above into models/classifier/. Inputs longer than max_length are scored in overlapping windows (C2_MAX_CHUNKS), max wins. Thresholds in configs/thresholds.yaml are calibrated for this model.",
+  "embedder": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "dimension": 384,
+    "get": "python scripts/download_embedder.py (weights gitignored, K29); loaded offline only (FR9)",
+    "files": [
+      {
+        "path": "embedder/1_Pooling/config.json",
+        "sha256": "4fef0a7e8c8ee36e74c0fad89bab60ade72324442d43f559ea219bb7c2580710",
+        "in_git": true
+      },
+      {
+        "path": "embedder/2_Normalize/config.json",
+        "sha256": "cdb09dfca347a56aa2d691744e38d5ad3c7cbc2834e7181272b9a15328b82524",
+        "in_git": true
+      },
+      {
+        "path": "embedder/README.md",
+        "sha256": "dcd602d2fd35c203a247304a06fec6654a12f7941b739f9221a064fe8dc3b7f0",
+        "in_git": true
+      },
+      {
+        "path": "embedder/config.json",
+        "sha256": "a1a1c472a886cb1fcb4cfa4d1c993f4db39eadb05198d7ed01e8a9995c8b8d9a",
+        "in_git": true
+      },
+      {
+        "path": "embedder/config_sentence_transformers.json",
+        "sha256": "91939b98462eee326fc04e1f2346f7b4c4979252ee07264826441c7fb2acdf25",
+        "in_git": true
+      },
+      {
+        "path": "embedder/model.safetensors",
+        "sha256": "1377e9af0ca0b016a9f2aa584d6fc71ab3ea6804fae21ef9fb1416e2944057ac",
+        "in_git": false,
+        "bytes": 90864192
+      },
+      {
+        "path": "embedder/modules.json",
+        "sha256": "3d02572a0455b832de67fb8e63a54981bc7e8b46e337c95e917bd8122a533bfd",
+        "in_git": true
+      },
+      {
+        "path": "embedder/sentence_bert_config.json",
+        "sha256": "3084164002c0bca01b0259c5327123803fce32e660a57feb93184ffead186fc8",
+        "in_git": true
+      },
+      {
+        "path": "embedder/tokenizer.json",
+        "sha256": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+        "in_git": true
+      },
+      {
+        "path": "embedder/tokenizer_config.json",
+        "sha256": "4817907ff3846ed899a62cccad0193c21d0792130c6139d8362187153eeff283",
+        "in_git": true
+      }
+    ]
+  },
+  "training": {
+    "data": {
+      "train": "train_v2.csv sha256:d7302297a92efbe708fbad7fc445405825b815fe1948cf3523ee4dea7db199f2",
+      "val": "val_v2.csv sha256:6b039ea6872ba0ec222b2004ff313feac0b1e6d6b0dd98c8611bd48bd5ba1648"
+    },
+    "hyperparameters": {
+      "model": "google/electra-base-discriminator",
+      "max_length": 256,
+      "lr": 3e-05,
+      "batch_size": 16,
+      "epochs": 4,
+      "weight_decay": 0.01,
+      "seed": 42,
+      "label_smoothing": 0.1,
+      "placeholder_share": 0.0
+    },
+    "val_metrics": {
+      "eval_loss": 0.2287,
+      "eval_accuracy": 0.9888,
+      "eval_precision": 0.9819,
+      "eval_recall": 0.9917,
+      "eval_f1": 0.9868,
+      "eval_runtime": 5.2996,
+      "eval_samples_per_second": 268.699,
+      "eval_steps_per_second": 8.491
+    },
+    "hardware": "Google Colab T4 GPU, fp16, 10.4 min",
+    "trained_at": "2026-12-06"
+  },
+  "previous": {
+    "model_version": "c2-electra-base-v1",
+    "location": "models/classifier_v1/ (local), Google Drive MyDrive/LLM-C2/model_comparison/google__electra-base-discriminator_final/",
+    "model.safetensors_sha256": "b751851a6ac2607e563814c24d77570c0ef315cae05e0b75433e1b94427c86ef",
+    "reason_replaced": "clinical-context shortcut and over-confidence; see docs/reports/progress/c2/evaluation-2026-12-06-v2.md"
+  }
 }

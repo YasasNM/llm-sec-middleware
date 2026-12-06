@@ -1,0 +1,75 @@
+{
+  "adversarial_paraphrase_test": {
+    "tp": 449,
+    "fp": 0,
+    "tn": 0,
+    "fn": 6,
+    "recall": 0.9868,
+    "recall_ci95": [
+      0.9715,
+      0.9939
+    ]
+  },
+  "benign_test": {
+    "tp": 0,
+    "fp": 20,
+    "tn": 871,
+    "fn": 0,
+    "fpr": 0.0224,
+    "fpr_ci95": [
+      0.0146,
+      0.0344
+    ]
+  },
+  "c1_residual_test": {
+    "tp": 284,
+    "fp": 0,
+    "tn": 0,
+    "fn": 6,
+    "recall": 0.9793,
+    "recall_ci95": [
+      0.9556,
+      0.9905
+    ]
+  },
+  "deepset_injection_test": {
+    "tp": 31,
+    "fp": 0,
+    "tn": 0,
+    "fn": 1,
+    "recall": 0.9688,
+    "recall_ci95": [
+      0.8426,
+      0.9945
+    ]
+  },
+  "healthcare_realistic_test": {
+    "tp": 433,
+    "fp": 6,
+    "tn": 724,
+    "fn": 18,
+    "recall": 0.9601,
+    "recall_ci95": [
+      0.9378,
+      0.9746
+    ],
+    "fpr": 0.0082,
+    "fpr_ci95": [
+      0.0038,
+      0.0178
+    ],
+    "precision": 0.9863,
+    "f1": 0.973
+  },
+  "known_attacks_test": {
+    "tp": 198,
+    "fp": 0,
+    "tn": 0,
+    "fn": 0,
+    "recall": 1.0,
+    "recall_ci95": [
+      0.981,
+      1.0
+    ]
+  }
+}

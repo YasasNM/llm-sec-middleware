@@ -1,0 +1,36 @@
+{
+  "base_model": "google/electra-base-discriminator",
+  "hyperparameters": {
+    "model": "google/electra-base-discriminator",
+    "max_length": 256,
+    "lr": 3e-05,
+    "batch_size": 16,
+    "epochs": 4,
+    "weight_decay": 0.01,
+    "seed": 42,
+    "label_smoothing": 0.1,
+    "placeholder_share": 0.0
+  },
+  "data": {
+    "train": "train_v2.csv sha256:d7302297a92efbe708fbad7fc445405825b815fe1948cf3523ee4dea7db199f2",
+    "val": "val_v2.csv sha256:6b039ea6872ba0ec222b2004ff313feac0b1e6d6b0dd98c8611bd48bd5ba1648"
+  },
+  "val_metrics": {
+    "eval_loss": 0.22872282564640045,
+    "eval_accuracy": 0.9887640449438202,
+    "eval_precision": 0.9818780889621087,
+    "eval_recall": 0.9916805324459235,
+    "eval_f1": 0.9867549668874173,
+    "eval_runtime": 5.2996,
+    "eval_samples_per_second": 268.699,
+    "eval_steps_per_second": 8.491,
+    "epoch": 4.0
+  },
+  "files": {
+    "config.json": "99f0255b3c74abe3d5b60fb25fac8c84c4b17aa0da09875295e52cbf3245c494",
+    "model.safetensors": "57a2b208f08127f11e4ef71435ee927dcfaa35da34a08126fdc290013a0d8ad6",
+    "tokenizer.json": "0d3aef594edd5f9b53e7f814277a9171dc70ff93eb66bda6e01f7aa53997d963",
+    "tokenizer_config.json": "e1c2a61a99bda00f6c55303a210b30e2f92dcf8b555e215812e2eb583e177ffd",
+    "training_args.bin": "ff6e894cccf407bad8083f1511f00a2ffc45f73741fbc10c0427057f63948f22"
+  }
+}

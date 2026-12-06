@@ -918,11 +918,11 @@ A: Expand HC-AttackCorpus with more diverse paraphrase styles, and explore wheth
 
 | # | Question | Why it matters | Options | Recommended | Who |
 |---|---|---|---|---|---|
-| 1 | Final classifier architecture | Training time, inference speed, differentiation from C3 | TinyBERT, MobileBERT, ELECTRA-small, DeBERTa-v3-small | ELECTRA-small | Supervisor + you |
+| 1 | Final classifier architecture | Training time, inference speed, differentiation from C3 | TinyBERT, MobileBERT, ELECTRA-small, DeBERTa-v3-small | **ELECTRA-base chosen** (`c2-electra-base-v2`, deployed 2026-12-06) | Supervisor + you |
 | 2 | Cascade thresholds (block, review, weights, ensemble, classifier) | Recall/FPR trade-off | Grid search on validation | `calibrate.py`, re-run at G5 on the final model | You |
 | 6 | CARES-18K actual licence | Correct citation | CC BY 4.0 vs MIT | Check the repo LICENSE file | You |
 | 7 | top-k for similarity search | Explainability vs noise | Small integer | k = 5 (in `thresholds.yaml`) | You |
-| 8 | Classifier v1 shortcut (found 2026-12-03; results in `docs/reports/progress/c2/evaluation-2026-12-03.md`): benign clinical context hides attacks; impersonation missed; realistic clinician instructions flagged | Recall and FPR on real gateway traffic; validity of the 4.8% FPR claim | Retrain with `augment.py` data; or keep v1 and turn on segment scoring; or both | Retrain (v2), evaluate on `healthcare_realistic_test` as well as the four frozen sets | You, before G5 |
+| 8 | ~~Classifier v1 shortcut~~ **Resolved 2026-12-06:** v2 trained with `augment.py` data and label smoothing; healthcare-realistic recall 0.816 → 0.947, FPR 0.048 → 0.005, no loss on CARES sets (`docs/reports/progress/c2/evaluation-2026-12-06-v2.md`). Remaining: short trailing context and some impersonation phrasings | | | | You |
 | **K28** | **Placeholders in training and testing.** **Checked 2026-12-03: recall −0.5 pp, FPR +1.5 pp → option B** (`evaluation/k28_check.py`). C2 sees masked prompts (`[PATIENT_NAME_1]`), but CARES-18K and deepset contain no such tokens, so the classifier may react to the tokens themselves | FPR on real traffic | A: no change. B: add placeholder versions to the test sets only. C: mask a share of training rows (both classes) and the test sets with the same rule | Run the one-day check below, then choose | **Nisith, by Week 12 (G4)** |
 
 **K28 quick check (about 1 day):**

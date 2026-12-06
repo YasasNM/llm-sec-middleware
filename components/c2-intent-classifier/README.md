@@ -85,17 +85,18 @@ pytest                    # unit, integration, contract, security
 ruff check src scripts training/scripts evaluation tests stubs
 ```
 
-## Status (2026-12-03)
+## Status (2026-12-06)
 
-Full results: [docs/reports/progress/c2/evaluation-2026-12-03.md](../../docs/reports/progress/c2/evaluation-2026-12-03.md).
+Results: [v1, 2026-12-03](../../docs/reports/progress/c2/evaluation-2026-12-03.md) · [v2 and comparison, 2026-12-06](../../docs/reports/progress/c2/evaluation-2026-12-06-v2.md).
 
-- Store filled (2,645 training attacks); thresholds **calibrated** on validation; test sets frozen and hashed (`c2-frozen-v1`).
-- Frozen sets: cascade recall 0.976 to 0.990 on CARES sets, benign FPR 0.024. Store-update protocol: reported attacks re-sent in clinical context 0.775 → 0.924 recall without retraining.
-- K28: option B on the corpus (−0.5 pp recall, +1.5 pp FPR), but the realistic set is more sensitive (−4.9 pp, +2.2 pp); v2 data includes placeholders in both classes; re-check on v2.
-- Latency: service p95 55 ms on real prompt lengths, one request at a time (target 80 ms).
-- **Classifier v1 weaknesses** (healthcare-realistic set): 13.7% FPR on benign "forget/ignore" directives, 0.73 to 0.83 recall on context-wrapped attacks, over-confident scores. `tests/security/test_padding_attack_is_still_detected` is `xfail` until v2.
+- **Deployed model: `c2-electra-base-v2`** (v1 archived in `models/classifier_v1/`). Thresholds calibrated for v2; test sets frozen and hashed (`c2-frozen-v1`).
+- v2 vs v1 on the same rows: healthcare-realistic recall 0.816 → 0.947, FPR 0.048 → 0.005 (p = 2×10⁻²³); every original CARES set equal or better; benign FPR 0.019.
+- Store-update protocol: a reported attack re-sent in clinical context is blocked 0.964 → 0.996 without retraining.
+- K28: option B (v2: recall 0.0 pp, FPR +0.5 pp with placeholders).
+- Latency: ~19 ms for short prompts; service p95 55 ms on real prompt lengths, one request at a time (target 80 ms).
+- Known limitations: a short benign sentence right after an attack can still lower the score; a few impersonation phrasings are missed. Both are covered by the store once reported, and are inputs for the next training round. `C2_SEGMENT_SCORING` stays off (benign FPR 0.019 → 0.145).
 
-## Training v2 (Colab)
+## Retraining on Colab (how v2 was made)
 
 1. Upload the local folder `colab_upload/` (gitignored; built from `data/corpus/train_v2.csv`, `val_v2.csv`, `data/frozen_eval/`, and a zip of the code) to Drive as `MyDrive/LLM-C2/v2/`.
 2. Open `colab_upload/c2_train_colab.ipynb` in Colab, set the runtime to **T4 GPU**, run all cells.

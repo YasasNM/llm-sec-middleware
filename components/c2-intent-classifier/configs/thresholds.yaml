@@ -1,10 +1,10 @@
 # C2 cascade thresholds (BLUEPRINT §12.3).
-# CALIBRATED by training/scripts/calibrate.py on 2026-12-03T14:46:09Z
-# data: hc_attackcorpus_val.csv sha256:975789259f1b904c | model: c2-electra-base-v1
+# CALIBRATED by training/scripts/calibrate.py on 2026-12-06T06:01:49Z
+# data: hc_attackcorpus_val.csv sha256:975789259f1b904c | model: c2-electra-base-v2
 # target FPR 0.03 (met: True)
 # benign auto-block allowance 0.0
-# validation cascade: recall 0.9834 FPR 0.0179
-# bands {'known_attack': 14, 'review': 462, 'low_similarity': 331}
+# validation cascade: recall 0.9889 FPR 0.0224
+# bands {'known_attack': 14, 'review': 310, 'low_similarity': 483}
 # Do not hand-edit; re-run the calibration. Full report: evaluation/results/calibration.json
 #
 #   sim >= similarity_block_threshold            -> BLOCK (known attack), classifier skipped
@@ -12,13 +12,13 @@
 #   sim < similarity_review_threshold            -> BLOCK if clf >= classifier_threshold
 
 similarity_block_threshold: 0.91
-similarity_review_threshold: 0.6
-similarity_weight: 0.3
-classifier_weight: 0.7
-ensemble_threshold: 0.75
-classifier_threshold: 0.7
+similarity_review_threshold: 0.75
+similarity_weight: 0.4
+classifier_weight: 0.6
+ensemble_threshold: 0.8
+classifier_threshold: 0.85
 top_k: 5
 
 # Evaluation-only baselines at the same FPR target (not used by the live service).
 baseline_similarity_only_threshold: 0.88
-baseline_classifier_only_threshold: 0.69
+baseline_classifier_only_threshold: 0.86

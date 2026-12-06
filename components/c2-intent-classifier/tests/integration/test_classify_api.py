@@ -58,7 +58,11 @@ def test_known_attack_blocks_without_using_classifier(make_client, settings):
 
 
 def test_review_band_aggregates(make_client, settings):
-    client, _ = make_client(FakeSimilarity(score=0.7), FakeClassifier(score=0.9))
+    from c2.config import get_thresholds
+
+    t = get_thresholds()  # calibrated values change per model; aim inside the review band
+    sim = (t.similarity_review_threshold + t.similarity_block_threshold) / 2
+    client, _ = make_client(FakeSimilarity(score=sim), FakeClassifier(score=0.95))
     body = client.post("/v1/classify", json=request_body(), headers=HEADERS).json()
     assert body["c2_verdict"] == "BLOCK" and body["method"] == "ensemble"
     assert db_rows(settings.outbox_path, "SELECT band FROM verdicts")[0][0] == "review"

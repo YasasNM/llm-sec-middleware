@@ -10,7 +10,7 @@ from pathlib import Path
 COMPONENT = Path(__file__).resolve().parents[1]
 DEST = COMPONENT / "models" / "classifier" / "model.safetensors"
 CANDIDATES = [
-    COMPONENT.parents[2]
+    COMPONENT.parent.parent.parent  # .parent stops at "/" (parents[2] raises inside the image)
     / "Local_dev"
     / "llm-c2-tester"
     / "c2_classifier_final"

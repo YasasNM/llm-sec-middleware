@@ -19,16 +19,18 @@ COPY components/c2-intent-classifier/pyproject.toml components/c2-intent-classif
 COPY components/c2-intent-classifier/src /app/src
 RUN pip install -e "/app[similarity]"
 
-COPY components/c2-intent-classifier/configs /app/configs
+COPY --chown=c2:c2 components/c2-intent-classifier/configs /app/configs
 # Only what the service loads; models/classifier_v1 (archived, 438 MB) stays out of the image.
-COPY components/c2-intent-classifier/models/manifest.json /app/models/manifest.json
-COPY components/c2-intent-classifier/models/classifier /app/models/classifier
-COPY components/c2-intent-classifier/models/embedder /app/models/embedder
-COPY components/c2-intent-classifier/demo /app/demo
+COPY --chown=c2:c2 components/c2-intent-classifier/models/manifest.json /app/models/manifest.json
+COPY --chown=c2:c2 components/c2-intent-classifier/models/classifier /app/models/classifier
+COPY --chown=c2:c2 components/c2-intent-classifier/models/embedder /app/models/embedder
+COPY --chown=c2:c2 components/c2-intent-classifier/demo /app/demo
 # Store maintenance inside the container (populate_chroma, add_examples), see INTEGRATION.md §5.
-COPY components/c2-intent-classifier/scripts /app/scripts
+COPY --chown=c2:c2 components/c2-intent-classifier/scripts /app/scripts
 
-RUN mkdir -p /data/chroma && chown -R c2:c2 /app /data
+# Only /data needs to be writable. A recursive chown of /app would store a second copy
+# of every model file in a new layer (+530 MB), so the files are copied with --chown instead.
+RUN mkdir -p /data/chroma && chown -R c2:c2 /data
 USER c2
 
 ENV MG_OUTBOX_PATH=/data/c2.db \

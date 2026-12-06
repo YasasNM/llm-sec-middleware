@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from c2.api.classify import router as classify_router
 from c2.api.health import router as health_router
 from c2.config import COMPONENT_ROOT, get_settings
+from c2.limits import BodySizeLimit
 from c2.runtime import Runtime, get_runtime, set_runtime
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -68,6 +69,7 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
         ]
         return JSONResponse(status_code=422, content={"detail": errors})
 
+    app.add_middleware(BodySizeLimit, max_bytes=settings.max_body_bytes)
     app.include_router(health_router)
     app.include_router(classify_router)
 

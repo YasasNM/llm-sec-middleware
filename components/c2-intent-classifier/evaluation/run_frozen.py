@@ -45,6 +45,7 @@ FROZEN_SETS = {
     # Extra sets (2026-12-03). Mixed-label sets use None: labels are read from the file.
     "deepset_injection_test": 1,
     "healthcare_realistic_test": None,
+    "system_probing_test": None,  # added 2026-12-06 (credentials, source code, system prompt)
 }
 CONFIGS = ("similarity_only", "classifier_only", "cascade")
 

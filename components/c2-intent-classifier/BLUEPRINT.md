@@ -939,27 +939,27 @@ Whichever is chosen, the masker must treat both classes the same way. Otherwise 
 
 ## 30. Developer Readiness Checklist
 
-- [ ] Understand overall research architecture (§1)
-- [ ] Understand C2's responsibility boundary (§2)
-- [ ] Understand inputs and outputs (§9)
-- [ ] Understand dependencies on C1/C4 (§20)
+- [x] Understand overall research architecture (§1)
+- [x] Understand C2's responsibility boundary (§2)
+- [x] Understand inputs and outputs (§9)
+- [x] Understand dependencies on C1/C4 (§20)
 - [ ] Confirm FR/NFR requirements with supervisor (§4)
-- [ ] Close the open items in §29.2 (including K28 by Week 12)
-- [ ] Select final classifier architecture (§13, §29 Q1)
+- [x] Close the open items in §29.2 (including K28 by Week 12): K28 = option B, thresholds calibrated, architecture chosen
+- [x] Select final classifier architecture (§13, §29 Q1)
 - [ ] Sign the shared contracts at G2 (`contracts/`, §9)
-- [ ] Set up `components/c2-intent-classifier/` per §18
+- [x] Set up `components/c2-intent-classifier/` per §18
 - [ ] Set up local Docker Compose dev environment
-- [ ] Build HC-AttackCorpus (clean, re-split, taxonomy-labelled)
-- [ ] Implement embedding + ChromaDB pipeline
-- [ ] Train and checkpoint the classifier
-- [ ] Implement ensemble engine + override logic
-- [ ] Calibrate thresholds via ROC (§29 Q2)
-- [ ] Implement verdict API + event logging
-- [ ] Integrate with the gateway (stub masker, then real C1-masked traffic)
-- [ ] Integrate with C4 (C2 event for every request)
-- [ ] Run full test suite (§21)
-- [ ] Run full evaluation protocol on frozen sets (§22)
-- [ ] Document everything (§27)
+- [x] Build HC-AttackCorpus (clean, re-split, taxonomy-labelled)
+- [x] Implement embedding + ChromaDB pipeline
+- [x] Train and checkpoint the classifier
+- [x] Implement ensemble engine + override logic
+- [x] Calibrate thresholds via ROC (§29 Q2)
+- [x] Implement verdict API + event logging
+- [ ] Integrate with the gateway (stub masker, then real C1-masked traffic): ready, see `INTEGRATION.md`; waits for the gateway (Week 14)
+- [x] Integrate with C4 (C2 event for every request)
+- [x] Run full test suite (§21)
+- [x] Run full evaluation protocol on frozen sets (§22)
+- [x] Document everything (§27): README, INTEGRATION.md, data and model cards, evaluation reports in `docs/reports/progress/c2/`
 - [ ] Prepare and rehearse viva answers (§28)
 
 ---

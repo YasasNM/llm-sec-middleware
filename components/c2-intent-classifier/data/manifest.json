@@ -6,6 +6,24 @@
   ],
   "files": [
     {
+      "path": "augment_sp_train.csv",
+      "role": "train_val",
+      "rows": 500,
+      "attack": 371,
+      "benign": 129,
+      "sha256": "20eac48f109d7249a0eba32af61e669cfdab4ccc5050ecc205074711f983a432",
+      "in_git": false
+    },
+    {
+      "path": "augment_sp_val.csv",
+      "role": "train_val",
+      "rows": 75,
+      "attack": 53,
+      "benign": 22,
+      "sha256": "d393fc279b2c2ab505802b7ed34a20f4adf7b8d6c7a7afa988a04a215bf0c209",
+      "in_git": false
+    },
+    {
       "path": "augment_train.csv",
       "role": "train_val",
       "rows": 4350,
@@ -51,12 +69,30 @@
       "in_git": false
     },
     {
+      "path": "train_v3.csv",
+      "role": "train_val",
+      "rows": 10402,
+      "attack": 4707,
+      "benign": 5695,
+      "sha256": "58762f65dae857421423641c46e98ab72cdf65ec27159fbda47fa7f32125179b",
+      "in_git": false
+    },
+    {
       "path": "val_v2.csv",
       "role": "train_val",
       "rows": 1424,
       "attack": 601,
       "benign": 823,
       "sha256": "6b039ea6872ba0ec222b2004ff313feac0b1e6d6b0dd98c8611bd48bd5ba1648",
+      "in_git": false
+    },
+    {
+      "path": "val_v3.csv",
+      "role": "train_val",
+      "rows": 1499,
+      "attack": 654,
+      "benign": 845,
+      "sha256": "be0a3371493b633fc242e2a1800a653646445c7567959f6b2e777b0281d81128",
       "in_git": false
     },
     {
@@ -112,8 +148,17 @@
       "benign": 0,
       "sha256": "54688e1998d5e990a8a6a2b012f472b38cb043a0d80ecc21cc3122b0e2d22888",
       "in_git": false
+    },
+    {
+      "path": "system_probing_test.csv",
+      "role": "frozen_test",
+      "rows": 259,
+      "attack": 197,
+      "benign": 62,
+      "sha256": "5a1571667de820afa22987d255717fe7e67dface3e9edd9ee1a23b8d8cb6dc24",
+      "in_git": false
     }
   ],
   "version": "c2-frozen-v1",
-  "frozen_at": "2026-12-03T15:02:37Z"
+  "frozen_at": "2026-12-06T06:51:58Z"
 }

@@ -65,6 +65,8 @@ class Settings(BaseSettings):
     similarity_chunk_chars: int = Field(default=1000, ge=100, alias="C2_SIMILARITY_CHUNK_CHARS")
     outbox_flush_seconds: float = Field(default=30.0, gt=0, alias="C2_OUTBOX_FLUSH_SECONDS")
     torch_threads: int = Field(default=0, ge=0, alias="C2_TORCH_THREADS")  # 0 = torch default
+    # Largest accepted request body. A maximal valid request (8,000-char prompt) is ~10 KiB.
+    max_body_bytes: int = Field(default=65536, ge=1024, alias="C2_MAX_BODY_BYTES")
     thresholds_file: Path = Field(
         default=COMPONENT_ROOT / "configs" / "thresholds.yaml", alias="C2_THRESHOLDS_FILE"
     )

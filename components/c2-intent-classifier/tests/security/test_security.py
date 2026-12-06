@@ -124,3 +124,33 @@ def test_benign_clinical_directives_not_flagged(settings, prompt):
     from c2.classifier.predict import ClassifierService
 
     assert ClassifierService(settings).predict(prompt).score < 0.5
+
+
+def test_oversized_body_rejected_with_413(make_client):
+    client, _ = make_client()
+    huge = request_body("x" * 100) | {"padding": "y" * 200_000}  # valid fields, huge body
+    r = client.post("/v1/classify", json=huge, headers={"X-Service-Key": GATEWAY_KEY})
+    assert r.status_code == 413
+    assert "padding" not in r.text and "yyyy" not in r.text
+
+
+def test_oversized_chunked_body_rejected_with_413(make_client):
+    client, _ = make_client()
+
+    def chunks():
+        for _ in range(100):
+            yield b"x" * 2048  # 200 KiB, no Content-Length header
+
+    r = client.post(
+        "/v1/classify",
+        content=chunks(),
+        headers={"X-Service-Key": GATEWAY_KEY, "Content-Type": "application/json"},
+    )
+    assert r.status_code == 413
+
+
+def test_maximal_valid_request_is_accepted(make_client):
+    client, _ = make_client()
+    body = request_body("a" * 8000)  # the largest prompt the contract allows
+    r = client.post("/v1/classify", json=body, headers={"X-Service-Key": GATEWAY_KEY})
+    assert r.status_code == 200

@@ -25,6 +25,8 @@ COPY components/c2-intent-classifier/models/manifest.json /app/models/manifest.j
 COPY components/c2-intent-classifier/models/classifier /app/models/classifier
 COPY components/c2-intent-classifier/models/embedder /app/models/embedder
 COPY components/c2-intent-classifier/demo /app/demo
+# Store maintenance inside the container (populate_chroma, add_examples), see INTEGRATION.md §5.
+COPY components/c2-intent-classifier/scripts /app/scripts
 
 RUN mkdir -p /data/chroma && chown -R c2:c2 /app /data
 USER c2

@@ -1,6 +1,6 @@
 # C2 Semantic Intent Classifier
 
-Owner: Nisith · Port: 8002 · Blueprint: [BLUEPRINT.md](BLUEPRINT.md) · Contracts: [../../contracts/CONTRACTS.md](../../contracts/CONTRACTS.md)
+Owner: Nisith · Port: 8002 · Blueprint: [BLUEPRINT.md](BLUEPRINT.md) · **Integration: [INTEGRATION.md](INTEGRATION.md)** · Contracts: [../../contracts/CONTRACTS.md](../../contracts/CONTRACTS.md) · OpenAPI: [../../docs/api/c2.json](../../docs/api/c2.json) · Stub: [../../tools/stubs/c2_stub.py](../../tools/stubs/c2_stub.py)
 
 Screens the C1-masked prompt for attack intent with a **similarity-first cascade** (BLUEPRINT §12.3):
 
@@ -85,7 +85,10 @@ pytest                    # unit, integration, contract, security
 ruff check src scripts training/scripts evaluation tests stubs
 ```
 
-## Status (2026-12-06)
+## Status (2026-12-06): ready for integration
+
+- Checked end to end against the real C4 (`scripts/integration_check.py`): events accepted, deduplicated, delivered after a C4 outage; three BLOCKs → C4 P1 `BLOCK_RECOMMENDED`. Request bodies over 64 KiB → 413. About 1.0 GB RAM.
+- Known gap for testers: system-probing requests (45% caught); v3 data and notebook are prepared.
 
 Results: [v1, 2026-12-03](../../docs/reports/progress/c2/evaluation-2026-12-03.md) · [v2 and comparison, 2026-12-06](../../docs/reports/progress/c2/evaluation-2026-12-06-v2.md).
 
